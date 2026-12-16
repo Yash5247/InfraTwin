@@ -25,3 +25,25 @@ venv/
 # Temporary files
 *.log
 *.tmp
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+tfplan
+*.tfplan
+crash.log
+crash.*.log
+
+# Generated Terraform files
+terraform/local-lab/servers.txt
+terraform/local-lab/generated/
+
+# Generated cloud inventory
+ansible/inventory/cloud.ini
+
+# Cloud credentials
+.aws/
+.ssh/
+infratwin_aws
