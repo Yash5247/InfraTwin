@@ -1,0 +1,22 @@
+servers:
+  - name: control-01
+    ip: 192.168.56.10
+    role: controller
+    username: yash
+    os: Ubuntu Server 26.04.1 LTS
+    cpu: 2
+    memory_mb: 2048
+
+  - name: app-01
+    ip: 192.168.56.11
+    role: application
+    username: yash
+    cpu: 2
+    memory_mb: 2048
+
+  - name: db-01
+    ip: 192.168.56.12
+    role: database
+    username: yash
+    cpu: 2
+    memory_mb: 2048

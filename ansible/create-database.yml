@@ -1,0 +1,19 @@
+---
+- name: Configure InfraTwin database
+  hosts: databases
+  become: true
+  become_user: postgres
+
+  tasks:
+    - name: Create application database user
+      community.postgresql.postgresql_user:
+        name: "{{ db_user }}"
+        password: "{{ db_password }}"
+        state: present
+      no_log: true
+
+    - name: Create application database
+      community.postgresql.postgresql_db:
+        name: "{{ db_name }}"
+        owner: "{{ db_user }}"
+        state: present

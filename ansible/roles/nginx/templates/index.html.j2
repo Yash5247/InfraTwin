@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ project_name }}</title>
+    <style>
+        body {
+            background: #0b1220;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 50px;
+        }
+        .card {
+            background: #182438;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 700px;
+        }
+        h1 {
+            color: #38bdf8;
+        }
+    </style>
+</head>
+<body>
+    <h1>{{ project_name }}</h1>
+    <div class="card">
+        <h2>Infrastructure Status</h2>
+        <p>Hostname: {{ inventory_hostname }}</p>
+        <p>Private IP: {{ ansible_host }}</p>
+        <p>Environment: {{ environment_name }}</p>
+        <p>Version: {{ application_version }}</p>
+        <p>OS: {{ ansible_facts['distribution'] }}</p>
+        <p>RAM: {{ ansible_facts['memtotal_mb'] }} MB</p>
+        <p>Provisioned automatically by Ansible</p>
+    </div>
+</body>
+</html>

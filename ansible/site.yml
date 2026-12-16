@@ -1,0 +1,21 @@
+---
+- name: Configure all infrastructure servers
+  hosts: datacenter
+  become: true
+
+  roles:
+    - common
+
+- name: Configure application infrastructure
+  hosts: webservers
+  become: true
+
+  roles:
+    - nginx
+
+- name: Configure database infrastructure
+  hosts: databases
+  become: true
+
+  roles:
+    - postgresql

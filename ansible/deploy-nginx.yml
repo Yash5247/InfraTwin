@@ -1,0 +1,38 @@
+---
+- name: Deploy InfraTwin web servers
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Enable and start Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Deploy application page
+      ansible.builtin.copy:
+        content: |
+          <html>
+          <body>
+            <h1>InfraTwin Data Centre</h1>
+            <h2>Automated Deployment Successful</h2>
+            <p>Server: {{ inventory_hostname }}</p>
+            <p>Managed by Ansible</p>
+          </body>
+          </html>
+        dest: /var/www/html/index.html
+        mode: '0644'
+        backup: true
+
+    - name: Verify HTTP response
+      ansible.builtin.uri:
+        url: http://127.0.0.1
+        status_code: 200

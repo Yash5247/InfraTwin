@@ -1,0 +1,39 @@
+---
+- name: Bootstrap InfraTwin servers
+  hosts: datacenter
+  become: true
+
+  tasks:
+    - name: Update package cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install essential packages
+      ansible.builtin.apt:
+        name:
+          - curl
+          - wget
+          - git
+          - htop
+          - unzip
+          - tree
+          - python3
+          - rsync
+        state: present
+
+    - name: Create infrastructure directory
+      ansible.builtin.file:
+        path: /opt/infratwin
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Create server identification file
+      ansible.builtin.copy:
+        content: |
+          Managed by InfraTwin
+          Server: {{ inventory_hostname }}
+        dest: /opt/infratwin/server-info.txt
+        mode: '0644'

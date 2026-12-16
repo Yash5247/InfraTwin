@@ -1,0 +1,37 @@
+---
+- name: Apply baseline server hardening
+  hosts: datacenter
+  become: true
+
+  tasks:
+    - name: Install security packages
+      ansible.builtin.apt:
+        name:
+          - ufw
+          - fail2ban
+          - unattended-upgrades
+        state: present
+        update_cache: true
+
+    - name: Enable Fail2Ban
+      ansible.builtin.service:
+        name: fail2ban
+        state: started
+        enabled: true
+
+    - name: Secure infrastructure directory
+      ansible.builtin.file:
+        path: /opt/infratwin
+        owner: root
+        group: root
+        mode: '0755'
+        state: directory
+
+    - name: Check firewall configuration
+      ansible.builtin.command: ufw status
+      register: firewall_status
+      changed_when: false
+
+    - name: Report firewall configuration
+      ansible.builtin.debug:
+        var: firewall_status.stdout_lines

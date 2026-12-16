@@ -1,0 +1,29 @@
+---
+- name: Configure Nginx
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Create managed Nginx configuration
+      ansible.builtin.copy:
+        content: |
+          server {
+              listen 8081;
+              server_name _;
+              root /var/www/html;
+              index index.html;
+          }
+        dest: /etc/nginx/conf.d/infratwin.conf
+        mode: '0644'
+        backup: true
+      notify: Reload Nginx
+
+    - name: Validate complete configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

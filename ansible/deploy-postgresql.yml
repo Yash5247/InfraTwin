@@ -1,0 +1,25 @@
+---
+- name: Deploy database server
+  hosts: databases
+  become: true
+
+  tasks:
+    - name: Install PostgreSQL
+      ansible.builtin.apt:
+        name:
+          - postgresql
+          - postgresql-contrib
+          - python3-psycopg2
+          - acl
+        state: present
+        update_cache: true
+
+    - name: Start PostgreSQL
+      ansible.builtin.service:
+        name: postgresql
+        state: started
+        enabled: true
+
+    - name: Verify database availability
+      ansible.builtin.command: pg_isready
+      changed_when: false

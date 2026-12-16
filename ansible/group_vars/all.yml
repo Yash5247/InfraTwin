@@ -1,0 +1,10 @@
+project_name: InfraTwin
+environment_name: development
+
+common_packages:
+  - curl
+  - git
+  - htop
+  - tree
+  - rsync
+  - python3

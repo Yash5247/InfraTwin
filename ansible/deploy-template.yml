@@ -1,0 +1,11 @@
+---
+- name: Deploy dynamic infrastructure page
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Deploy Jinja2 template
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ web_root }}/index.html"
+        mode: '0644'
