@@ -47,3 +47,11 @@ ansible/inventory/cloud.ini
 .aws/
 .ssh/
 infratwin_aws
+# Application files
+**/secrets/
+**/.env
+**/.env.*
+**/__pycache__/
+**/.pytest_cache/
+*.pyc
+.venv/

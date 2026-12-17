@@ -1,0 +1,58 @@
+---
+- name: Verify InfraTwin database connectivity
+  hosts: webservers
+  gather_facts: false
+
+  vars_files:
+    - group_vars/databases.yml
+
+  tasks:
+    - name: Secure database connection test
+      block:
+
+        - name: Create temporary password file
+          ansible.builtin.tempfile:
+            state: file
+            suffix: .pgpass
+          register: pgpass
+
+        - name: Configure temporary credentials
+          ansible.builtin.copy:
+            dest: "{{ pgpass.path }}"
+            mode: '0600'
+            content: |
+              192.168.56.12:5432:infratwin:infratwin_app:{{ db_password | string | replace('\\', '\\\\') | replace(':', '\\:') }}
+          no_log: true
+
+        - name: Test authenticated PostgreSQL connection
+          ansible.builtin.command:
+            argv:
+              - psql
+              - -X
+              - -w
+              - -At
+              - "host=192.168.56.12 port=5432 dbname=infratwin user=infratwin_app sslmode=require connect_timeout=5"
+              - -c
+              - "SELECT current_database(), current_user, ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid();"
+          environment:
+            PGPASSFILE: "{{ pgpass.path }}"
+          register: db_test
+          changed_when: false
+          failed_when: false
+          no_log: true
+
+        - name: Verify successful connection
+          ansible.builtin.assert:
+            that:
+              - db_test.rc == 0
+              - db_test.stdout == 'infratwin|infratwin_app|t'
+            success_msg: "PostgreSQL authentication and TLS verified"
+            fail_msg: "Database connectivity verification failed"
+
+      always:
+        - name: Remove temporary password file
+          ansible.builtin.file:
+            path: "{{ pgpass.path }}"
+            state: absent
+          when: pgpass is defined and pgpass.path is defined
+          no_log: true
