@@ -1,0 +1,61 @@
+---
+- name: Deploy InfraTwin dashboard
+  hosts: webservers
+  become: true
+  gather_facts: false
+
+  tasks:
+
+    - name: Create dashboard directory
+      ansible.builtin.file:
+        path: /var/www/infratwin-dashboard
+        state: directory
+        mode: '0755'
+
+    - name: Deploy frontend
+      ansible.builtin.copy:
+        src: ../application/frontend/index.html
+        dest: /var/www/infratwin-dashboard/index.html
+        mode: '0644'
+
+    - name: Deploy Nginx configuration
+      ansible.builtin.copy:
+        src: ../application/nginx/infratwin.conf
+        dest: /etc/nginx/conf.d/infratwin-dashboard.conf
+        mode: '0644'
+        backup: true
+
+    - name: Validate Nginx configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+
+    - name: Allow private dashboard access
+      ansible.builtin.command:
+        argv:
+          - ufw
+          - allow
+          - from
+          - 192.168.56.0/24
+          - to
+          - any
+          - port
+          - "8086"
+          - proto
+          - tcp
+      register: ufw_result
+      changed_when: "'Skipping' not in ufw_result.stdout"
+
+    - name: Verify dashboard
+      ansible.builtin.uri:
+        url: http://192.168.56.11:8086
+        status_code: 200
+
+    - name: Verify backend through Nginx
+      ansible.builtin.uri:
+        url: http://192.168.56.11:8086/health/ready
+        status_code: 200

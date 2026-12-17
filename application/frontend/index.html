@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InfraTwin | Operations Centre</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e2e8f0;font-family:system-ui,sans-serif}
+header{padding:24px 5%;background:#111b2e;border-bottom:1px solid #26354c;display:flex;justify-content:space-between;align-items:center;gap:20px}
+h1,h2,p{margin:0}
+h1{font-size:28px}
+p,small{color:#94a3b8}
+main{max-width:1200px;margin:auto;padding:32px 24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:24px 0}
+.card{background:#142034;border:1px solid #26354c;border-radius:12px;padding:22px}
+.value{font-size:26px;font-weight:700;margin-top:12px}
+.good{color:#4ade80}.bad{color:#f87171}
+.panel{background:#142034;border:1px solid #26354c;border-radius:12px;padding:22px;margin:20px 0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{padding:16px;text-align:left;border-bottom:1px solid #26354c}
+th{color:#94a3b8;font-size:13px}
+button,a.btn{background:#2563eb;color:white;border:0;border-radius:7px;padding:10px 16px;cursor:pointer;text-decoration:none;font:inherit}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+footer{color:#64748b;font-size:12px;margin-top:24px}
+</style>
+</head>
+
+<body>
+<header>
+<div>
+<h1>InfraTwin</h1>
+<p>Data Centre Operations Centre</p>
+</div>
+<div class="actions">
+<button onclick="refresh()">Refresh</button>
+<a class="btn" href="/docs">API Docs</a>
+</div>
+</header>
+
+<main>
+<h2>Infrastructure overview</h2>
+<div class="cards">
+<div class="card">
+<small>Registered servers</small>
+<div class="value" id="total">—</div>
+</div>
+<div class="card">
+<small>API status</small>
+<div class="value" id="api">Checking</div>
+</div>
+<div class="card">
+<small>Database status</small>
+<div class="value" id="db">Checking</div>
+</div>
+<div class="card">
+<small>Server monitoring</small>
+<div class="value">Pending</div>
+</div>
+</div>
+
+<section class="panel">
+<h2>Server inventory</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Hostname</th><th>IP address</th><th>Role</th></tr>
+</thead>
+<tbody id="servers"></tbody>
+</table>
+</div>
+<p id="message"></p>
+</section>
+
+<footer id="updated">Waiting for infrastructure data</footer>
+</main>
+
+<script>
+async function request(path) {
+    const response = await fetch(path,{
+        cache:"no-store",
+        signal:AbortSignal.timeout(10000)
+    });
+    if(!response.ok) throw new Error(response.status);
+    return response.json();
+}
+
+function status(id,value,healthy){
+    const el=document.getElementById(id);
+    el.textContent=value;
+    el.className="value "+(healthy?"good":"bad");
+}
+
+let refreshing=false;
+
+async function refresh(){
+    if(refreshing) return;
+    refreshing=true;
+    try{
+        const [live,ready,inventory]=await Promise.allSettled([
+            request("/health/live"),
+            request("/health/ready"),
+            request("/api/servers")
+        ]);
+
+        status("api",live.status==="fulfilled"?"Online":"Offline",
+            live.status==="fulfilled");
+
+        status("db",ready.status==="fulfilled"?"Connected":"Unavailable",
+            ready.status==="fulfilled");
+
+        const tbody=document.getElementById("servers");
+        tbody.replaceChildren();
+
+        if(inventory.status==="fulfilled"){
+            const data=inventory.value;
+            document.getElementById("total").textContent=data.total;
+
+            for(const server of data.servers){
+                const row=tbody.insertRow();
+                for(const value of [
+                    server.hostname,server.ip_address,server.role
+                ]){
+                    row.insertCell().textContent=value;
+                }
+            }
+            document.getElementById("message").textContent="";
+        }else{
+            document.getElementById("total").textContent="—";
+            document.getElementById("message").textContent=
+                "Server inventory is temporarily unavailable.";
+        }
+
+        document.getElementById("updated").textContent=
+            "Last checked: "+new Date().toLocaleString();
+    }finally{
+        refreshing=false;
+    }
+}
+
+refresh();
+setInterval(refresh,15000);
+</script>
+</body>
+</html>
