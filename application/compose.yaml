@@ -1,0 +1,57 @@
+name: infratwin-app
+
+services:
+  api:
+    image: infratwin-backend:0.1.0
+    pull_policy: never
+    container_name: infratwin-api
+
+    ports:
+      - "127.0.0.1:8085:8000"
+
+    environment:
+      DB_HOST: "192.168.56.12"
+      DB_PORT: "5432"
+      DB_NAME: infratwin
+      DB_USER: infratwin_app
+      DB_PASSWORD_FILE: /run/secrets/db_password
+
+    secrets:
+      - db_password
+
+    restart: unless-stopped
+
+    mem_limit: 256m
+    cpus: 0.5
+
+    read_only: true
+
+    tmpfs:
+      - /tmp
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=8)"
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+secrets:
+  db_password:
+    file: /opt/infratwin/secrets/db_password

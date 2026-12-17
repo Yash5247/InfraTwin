@@ -1,0 +1,41 @@
+---
+- name: Prepare InfraTwin application deployment
+  hosts: webservers
+  become: true
+  gather_facts: false
+
+  vars_files:
+    - group_vars/databases.yml
+
+  tasks:
+
+    - name: Create protected secrets directory
+      ansible.builtin.file:
+        path: /opt/infratwin/secrets
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Deploy encrypted database credential
+      ansible.builtin.copy:
+        content: "{{ db_password }}"
+        dest: /opt/infratwin/secrets/db_password
+        owner: '10001'
+        group: '10001'
+        mode: '0400'
+      no_log: true
+
+    - name: Deploy Compose configuration
+      ansible.builtin.copy:
+        src: ../application/compose.yaml
+        dest: /home/yash/InfraTwin/application/compose.yaml
+        owner: yash
+        group: yash
+        mode: '0644'
+
+    - name: Validate Compose configuration
+      ansible.builtin.command:
+        cmd: docker compose config --quiet
+        chdir: /home/yash/InfraTwin/application
+      changed_when: false
