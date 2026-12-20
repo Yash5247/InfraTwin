@@ -1,0 +1,47 @@
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    regex = "alloy[.]service"
+    action = "drop"
+  }
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label = "unit"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label = "level"
+  }
+
+  rule {
+    target_label = "job"
+    replacement = "system-journal"
+  }
+}
+
+loki.source.journal "system" {
+  max_age = "5m"
+
+  labels = {
+    server = "{{ inventory_hostname }}",
+  }
+
+  relabel_rules = loki.relabel.journal.rules
+  forward_to = [loki.write.central.receiver]
+}
+
+loki.write "central" {
+  endpoint {
+    url = "https://192.168.56.10:3443/loki/api/v1/push"
+
+    tls_config {
+      ca_file = "/etc/alloy/pki/ca.crt"
+      cert_file = "/etc/alloy/pki/client.crt"
+      key_file = "/etc/alloy/pki/client.key"
+    }
+  }
+}
