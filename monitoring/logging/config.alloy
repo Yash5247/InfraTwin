@@ -1,0 +1,45 @@
+logging {
+  level = "info"
+}
+
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    regex = "(loki|alloy)[.]service"
+    action = "drop"
+  }
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label = "unit"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label = "level"
+  }
+
+  rule {
+    target_label = "job"
+    replacement = "system-journal"
+  }
+}
+
+loki.source.journal "system" {
+  max_age = "5m"
+
+  labels = {
+    server = "control-01",
+  }
+
+  relabel_rules = loki.relabel.journal.rules
+  forward_to = [loki.write.infratwin.receiver]
+}
+
+loki.write "infratwin" {
+  endpoint {
+    url = "http://127.0.0.1:3100/loki/api/v1/push"
+  }
+}
