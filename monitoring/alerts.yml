@@ -1,0 +1,35 @@
+groups:
+  - name: infratwin-infrastructure
+    rules:
+
+      - alert: NodeDown
+        expr: up{job="infratwin-nodes"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Monitoring target {{ $labels.server }} unreachable"
+
+      - alert: HighCPUUsage
+        expr: 100 * (1 - avg by(instance, server) (rate(node_cpu_seconds_total{job="infratwin-nodes",mode="idle"}[5m]))) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.server }}"
+
+      - alert: HighMemoryUsage
+        expr: 100 * (1 - node_memory_MemAvailable_bytes{job="infratwin-nodes"} / node_memory_MemTotal_bytes{job="infratwin-nodes"}) > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on {{ $labels.server }}"
+
+      - alert: HighDiskUsage
+        expr: 100 * (1 - node_filesystem_avail_bytes{job="infratwin-nodes",mountpoint="/"} / node_filesystem_size_bytes{job="infratwin-nodes",mountpoint="/"}) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High disk usage on {{ $labels.server }}"
