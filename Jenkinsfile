@@ -5,7 +5,7 @@ pipeline {
         disableConcurrentBuilds()
         skipDefaultCheckout(true)
         buildDiscarder(logRotator(numToKeepStr: '5'))
-        timeout(time: 15, unit: 'MINUTES')
+        timeout(time: 30, unit: 'MINUTES')
         timestamps()
     }
 
@@ -19,6 +19,12 @@ pipeline {
             steps {
                 checkout scm
                 sh 'git rev-parse --short HEAD'
+            }
+        }
+
+        stage('Security Scan') {
+            steps {
+                sh 'bash security/scan.sh'
             }
         }
 
