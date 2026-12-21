@@ -1,0 +1,222 @@
+{
+  "uid": "infratwin-app-performance",
+  "title": "InfraTwin - Application Performance",
+  "tags": [
+    "InfraTwin",
+    "SRE",
+    "Kubernetes"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Metrics Scrape Status",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "infratwin-app-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "infratwin-app-prom"
+          },
+          "expr": "up{job=\"infratwin-api\"}",
+          "instant": true,
+          "range": false,
+          "legendFormat": ""
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "API Requests per Second",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "infratwin-app-prom"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "infratwin-app-prom"
+          },
+          "expr": "sum(rate(infratwin_http_requests_total{job=\"infratwin-api\",route=~\"/api/.*\"}[5m]))",
+          "instant": true,
+          "range": false,
+          "legendFormat": ""
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Server Error Rate",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "infratwin-app-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "infratwin-app-prom"
+          },
+          "expr": "100 * (sum(rate(infratwin_http_requests_total{job=\"infratwin-api\",route=~\"/api/.*\",status=~\"5..\"}[5m])) or vector(0)) / (sum(rate(infratwin_http_requests_total{job=\"infratwin-api\",route=~\"/api/.*\"}[5m])) > 0)",
+          "instant": true,
+          "range": false,
+          "legendFormat": ""
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "P95 Request Latency",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "infratwin-app-prom"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "infratwin-app-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(infratwin_http_request_duration_seconds_bucket{job=\"infratwin-api\",route=~\"/api/.*\"}[5m])))",
+          "instant": true,
+          "range": false,
+          "legendFormat": ""
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Request Rate by Endpoint",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "infratwin-app-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "infratwin-app-prom"
+          },
+          "expr": "sum by (route) (rate(infratwin_http_requests_total{job=\"infratwin-api\",route=~\"/api/.*\"}[5m]))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{route}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "P95 Latency by Endpoint",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "infratwin-app-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "infratwin-app-prom"
+          },
+          "expr": "1000 * histogram_quantile(0.95, sum by (le, route) (rate(infratwin_http_request_duration_seconds_bucket{job=\"infratwin-api\",route=~\"/api/.*\"}[5m])))",
+          "instant": false,
+          "range": true,
+          "legendFormat": "{{route}}"
+        }
+      ]
+    }
+  ]
+}

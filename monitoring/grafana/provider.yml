@@ -1,0 +1,12 @@
+apiVersion: 1
+
+providers:
+  - name: InfraTwin-Application
+    orgId: 1
+    folder: InfraTwin
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards/infratwin-app
