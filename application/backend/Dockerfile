@@ -9,7 +9,7 @@ WORKDIR /application
 
 COPY requirements.txt .
 
-RUN pip install --no-cache-dir --timeout 120 --retries 5 --timeout 120 --retries 5 -r requirements.txt
+RUN pip install --no-cache-dir --timeout 120 --retries 5 -r requirements.txt
 
 COPY app ./app
 COPY alembic.ini .
@@ -19,7 +19,7 @@ FROM base AS test
 
 COPY requirements-dev.txt .
 
-RUN pip install --no-cache-dir --timeout 120 --retries 5 --timeout 120 --retries 5 -r requirements-dev.txt
+RUN pip install --no-cache-dir --timeout 120 --retries 5 -r requirements-dev.txt
 
 COPY tests ./tests
 
@@ -32,7 +32,11 @@ FROM base AS runtime
 RUN addgroup -g 10001 infratwin \
     && adduser -D -H -u 10001 -G infratwin infratwin
 
+RUN chmod -R a+rX /application
+
 USER 10001:10001
+
+RUN python -c "import app; import psycopg; import fastapi; import sqlalchemy"
 
 EXPOSE 8000
 
