@@ -60,6 +60,22 @@ pipeline {
                 }
             }
         }
+
+        stage('Build, Scan and Deploy') {
+            steps {
+                sh '''
+                    git rev-parse HEAD | ssh -T \
+                    -o BatchMode=yes \
+                    -o IdentitiesOnly=yes \
+                    -o StrictHostKeyChecking=yes \
+                    -o ServerAliveInterval=30 \
+                    -o UserKnownHostsFile=/var/lib/jenkins/.ssh/infratwin_known_hosts \
+                    -i /var/lib/jenkins/.ssh/infratwin-cd \
+                    infratwin-ci@192.168.56.11 deploy
+                '''
+            }
+        }
+
     }
 
     post {
