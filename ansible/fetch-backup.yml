@@ -1,0 +1,39 @@
+---
+- name: Retrieve InfraTwin database backup
+  hosts: databases
+  become: true
+
+  vars:
+    backup_store: "{{ lookup('env', 'HOME') }}/infratwin-backups"
+
+  tasks:
+    - name: Find completed backups
+      ansible.builtin.find:
+        paths: /var/backups/infratwin
+        patterns: "infratwin-*.dump.sha256"
+      register: backups
+
+    - name: Ensure backup exists
+      ansible.builtin.assert:
+        that: backups.matched > 0
+
+    - name: Select latest backup
+      ansible.builtin.set_fact:
+        manifest: "{{ (backups.files | sort(attribute='mtime') | last).path }}"
+
+    - name: Create private controller backup directory
+      ansible.builtin.file:
+        path: "{{ backup_store }}"
+        state: directory
+        mode: '0700'
+      delegate_to: localhost
+      become: false
+
+    - name: Retrieve backup and checksum
+      ansible.builtin.fetch:
+        src: "{{ item }}"
+        dest: "{{ backup_store }}/"
+        flat: true
+      loop:
+        - "{{ manifest }}"
+        - "{{ manifest | regex_replace('[.]sha256$', '') }}"

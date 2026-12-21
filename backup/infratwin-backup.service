@@ -1,0 +1,11 @@
+[Unit]
+Description=InfraTwin PostgreSQL Backup
+After=postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+User=postgres
+Group=postgres
+ExecStart=/usr/local/bin/infratwin-backup
+NoNewPrivileges=yes
