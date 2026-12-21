@@ -33,3 +33,45 @@ groups:
           severity: warning
         annotations:
           summary: "High disk usage on {{ $labels.server }}"
+
+  - name: infratwin-application
+    rules:
+      - alert: ApplicationMetricsDown
+        expr: up{job="infratwin-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          server: app-01
+        annotations:
+          summary: "InfraTwin metrics endpoint unreachable"
+
+      - alert: HighAPILatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (
+              rate(infratwin_http_request_duration_seconds_bucket{job="infratwin-api",route=~"/api/.*"}[5m])
+            )
+          ) > 0.5
+          and
+          sum(increase(infratwin_http_request_duration_seconds_count{job="infratwin-api",route=~"/api/.*"}[5m])) >= 20
+        for: 2m
+        labels:
+          severity: warning
+          server: app-01
+        annotations:
+          summary: "InfraTwin P95 latency exceeds 500ms"
+
+      - alert: HighAPIErrorRate
+        expr: |
+          sum(rate(infratwin_http_requests_total{job="infratwin-api",route=~"/api/.*",status=~"5.."}[5m]))
+          /
+          sum(rate(infratwin_http_requests_total{job="infratwin-api",route=~"/api/.*"}[5m]))
+          > 0.05
+          and
+          sum(increase(infratwin_http_requests_total{job="infratwin-api",route=~"/api/.*"}[5m])) >= 20
+        for: 2m
+        labels:
+          severity: critical
+          server: app-01
+        annotations:
+          summary: "InfraTwin server error rate exceeds 5%"
