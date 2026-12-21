@@ -1,4 +1,5 @@
 import logging
+from app.metrics import instrument
 
 from fastapi import FastAPI
 from fastapi import Depends, HTTPException
@@ -25,6 +26,7 @@ app = FastAPI(
 )
 
 app.include_router(router)
+instrument(app)
 
 
 @app.get("/")
