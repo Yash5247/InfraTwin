@@ -21,8 +21,19 @@ SERVICE_IP=$(k get svc infratwin-api \
 -o jsonpath='{.spec.clusterIP}')
 
 health_check() {
-    curl --max-time 10 -fsS \
-    "http://${SERVICE_IP}:8000/health/ready"
+    for attempt in $(seq 1 12); do
+        echo "Health check attempt $attempt/12"
+
+        if curl --max-time 5 -fsS \
+            "http://${SERVICE_IP}:8000/health/ready"; then
+            echo
+            return 0
+        fi
+
+        sleep 3
+    done
+
+    return 1
 }
 
 health_check
@@ -32,7 +43,7 @@ echo "Deploying image: $IMAGE"
 
 k set image "$DEPLOYMENT" "$CONTAINER=$IMAGE"
 
-if k rollout status "$DEPLOYMENT" --timeout=90s && health_check; then
+if k rollout status "$DEPLOYMENT" --timeout=180s && health_check; then
     echo "Deployment successful"
 else
     echo "Deployment failed. Initiating rollback."
