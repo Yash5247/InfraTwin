@@ -12,14 +12,20 @@ import { cn } from "@/lib/utils";
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const items = pathname === "/" ? [
+    { href: "/#how-it-works", label: "How it works" },
+    { href: "/#failure", label: "Recovery demo" },
+    { href: "/#results", label: "Results" },
+    { href: "/#explore", label: "Technical details" },
+  ] : nav;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-800/90 bg-[#070b14]/92 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-slate-800/90 bg-[#0b211f]/95 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
         <Link href="/" className="shrink-0 font-semibold tracking-tight">
           InfraTwin
           <span className="ml-2 hidden text-xs font-normal text-slate-400 sm:inline">
-            SRE laboratory
+            Engineering case study
           </span>
         </Link>
 
@@ -27,7 +33,7 @@ export function SiteHeader() {
           className="hidden items-center gap-1 xl:flex"
           aria-label="Primary"
         >
-          {nav.map((item) => {
+          {items.map((item) => {
             const active =
               item.href === "/"
                 ? pathname === "/"
@@ -81,7 +87,7 @@ export function SiteHeader() {
           aria-label="Mobile"
         >
           <ul className="grid gap-1">
-            {nav.map((item) => (
+            {items.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
