@@ -43,9 +43,25 @@ These are observed results from a small virtual lab, not production performance 
 - [Application](application/)
 - [Kubernetes](kubernetes/)
 - [Monitoring](monitoring/)
+- [Reusable monitoring templates](monitoring/templates/)
 - [Infrastructure as code](terraform/)
 - [Tests](tests/)
 - [CI/CD pipeline](Jenkinsfile)
+
+## Documentation and validation
+
+- [Design overview](docs/architecture.md)
+- [Engineering validation results](docs/test-results.md)
+
+## Reusable monitoring configuration
+
+The monitoring templates separate environment-specific settings from version-controlled configuration. Supply your own local JSON mapping for the template variables and render into a separate directory:
+
+```bash
+python3 monitoring/templates/render.py /path/to/local-values.json ./rendered-monitoring
+```
+
+Keep environment-specific values outside version control. Review and validate generated configuration before installing it. The templates include pod discovery, service discovery, dashboard and alert configuration. A single ready pod was observed successfully scraped in the lab; multi-replica scrape coverage has not been independently verified.
 
 ## Scope and limitations
 
