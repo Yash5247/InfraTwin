@@ -24,7 +24,7 @@ export function SiteHeader() {
         </Link>
 
         <nav
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-1 xl:flex"
           aria-label="Primary"
         >
           {nav.map((item) => {
@@ -36,6 +36,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "rounded px-2.5 py-1.5 text-sm text-slate-300 hover:bg-slate-800 hover:text-white",
                   active && "bg-slate-800 text-white",
@@ -62,7 +63,7 @@ export function SiteHeader() {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="xl:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -76,7 +77,7 @@ export function SiteHeader() {
       {open ? (
         <nav
           id="mobile-nav"
-          className="border-t border-slate-800 px-4 py-3 lg:hidden"
+          className="border-t border-slate-800 px-4 py-3 xl:hidden"
           aria-label="Mobile"
         >
           <ul className="grid gap-1">

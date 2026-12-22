@@ -4,6 +4,9 @@ import { useCallback, useMemo, useState } from "react";
 import {
   Background,
   Controls,
+  Handle,
+  Position,
+  MarkerType,
   MiniMap,
   ReactFlow,
   type Node,
@@ -31,9 +34,11 @@ const hostColor: Record<string, string> = {
 function ServiceNode({ data }: NodeProps<Node<ArchitectureNode>>) {
   return (
     <div
-      className="w-[168px] rounded border bg-[#10192b] px-2.5 py-2 shadow-sm"
+      className="relative w-[168px] rounded border bg-[#10192b] px-2.5 py-2 shadow-sm"
       style={{ borderColor: hostColor[data.host] }}
     >
+      <Handle type="target" position={Position.Left} isConnectable={false} />
+      <Handle type="source" position={Position.Right} isConnectable={false} />
       <p className="text-[11px] font-semibold text-slate-100">{data.label}</p>
       <p className="text-[10px] text-slate-400">{data.subtitle}</p>
     </div>
@@ -97,7 +102,9 @@ export function InfrastructureFlow() {
           stroke: selectedEdge === e.id ? "#67e8f9" : "#334155",
           strokeWidth: selectedEdge === e.id ? 2 : 1,
         },
-        labelStyle: { fill: "#94a3b8", fontSize: 10 },
+        markerEnd: { type: MarkerType.ArrowClosed, color: selectedEdge === e.id ? "#67e8f9" : "#64748b" },
+        labelStyle: { fill: "#cbd5e1", fontSize: 10 },
+        labelBgStyle: { fill: "#0a101c" },
       })),
     [selectedEdge],
   );
@@ -109,7 +116,7 @@ export function InfrastructureFlow() {
   }, []);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="hidden h-[720px] overflow-hidden rounded-lg border border-slate-700 lg:block">
         <ReactFlow
           nodes={nodes}
@@ -121,6 +128,8 @@ export function InfrastructureFlow() {
             setSelected(null);
           }}
           fitView
+          nodesDraggable={false}
+          nodesConnectable={false}
           minZoom={0.45}
           maxZoom={1.4}
           proOptions={{ hideAttribution: true }}

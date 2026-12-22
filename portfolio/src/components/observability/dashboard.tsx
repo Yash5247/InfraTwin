@@ -24,8 +24,9 @@ function series(seed: number, base: number, amp: number) {
 
 export function ObservabilityDashboard() {
   const [server, setServer] = useState<(typeof servers)[number]>("app-01");
-  const cpu = useMemo(() => series(1, 28, 8), []);
-  const mem = useMemo(() => series(4, 61, 6), []);
+  const hostIndex = servers.indexOf(server);
+  const cpu = useMemo(() => series(hostIndex + 1, [24, 28, 16][hostIndex], 8), [hostIndex]);
+  const mem = useMemo(() => series(hostIndex + 4, [52, 61, 35][hostIndex], 6), [hostIndex]);
   const rps = useMemo(() => series(2, 4.2, 1.4), []);
   const p95 = useMemo(() => series(6, 90, 25), []);
 
@@ -37,11 +38,11 @@ export function ObservabilityDashboard() {
         benchmark table or Jenkins build #18.
       </p>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi
           label="Metrics scrape"
           value="up = 1"
-          note="Recorded pattern: job infratwin-api via gateway"
+          note="Recorded: one pod target in infratwin-api-pods"
           measured
         />
         <Kpi
@@ -63,20 +64,21 @@ export function ObservabilityDashboard() {
         />
       </div>
 
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ChartCard title="Simulated request rate" data={rps} unit="rps" />
         <ChartCard title="Simulated P95 latency" data={p95} unit="ms" />
       </section>
 
-      <section className="panel rounded-lg p-4">
+      <section className="panel min-w-0 rounded-lg p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">Infrastructure resources</h2>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {servers.map((s) => (
               <button
                 key={s}
                 type="button"
                 onClick={() => setServer(s)}
+                aria-pressed={server === s}
                 className={cn(
                   "rounded border px-2 py-1 font-mono text-xs",
                   server === s
@@ -90,14 +92,14 @@ export function ObservabilityDashboard() {
           </div>
         </div>
         <p className="mt-2 text-sm text-slate-400">{hosts[server].summary}</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <ChartCard title={`Simulated CPU · ${server}`} data={cpu} unit="%" />
           <ChartCard title={`Simulated memory · ${server}`} data={mem} unit="%" />
         </div>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-2">
-        <div className="panel rounded-lg p-4">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="panel min-w-0 rounded-lg p-4">
           <h2 className="text-lg font-semibold">Application status</h2>
           <ul className="mt-3 space-y-2 text-sm">
             <Row k="Deployment" v="infratwin-api" />
@@ -107,7 +109,7 @@ export function ObservabilityDashboard() {
             <Row k="HPA" v="min 1 · max 2 · 50% CPU" />
           </ul>
         </div>
-        <div className="panel rounded-lg p-4">
+        <div className="panel min-w-0 rounded-lg p-4">
           <h2 className="text-lg font-semibold">Alert history</h2>
           <p className="mt-1 text-xs text-slate-500">
             Rule catalogue from monitoring templates. Incident drill verified
@@ -136,7 +138,7 @@ export function ObservabilityDashboard() {
         </div>
       </section>
 
-      <section className="panel rounded-lg p-4">
+      <section className="panel min-w-0 rounded-lg p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Centralised log viewer</h2>
           <Badge tone="amber">Simulated lines</Badge>
@@ -254,9 +256,9 @@ function ChartCard({
 
 function Row({ k, v }: { k: string; v: string }) {
   return (
-    <li className="flex justify-between gap-3 border-b border-slate-800 pb-2">
+    <li className="flex min-w-0 flex-wrap justify-between gap-2 border-b border-slate-800 pb-2">
       <span className="text-slate-400">{k}</span>
-      <span className="text-right text-slate-100">{v}</span>
+      <span className="min-w-0 break-words text-right text-slate-100">{v}</span>
     </li>
   );
 }

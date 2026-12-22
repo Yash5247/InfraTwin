@@ -24,18 +24,13 @@ export function IncidentLab() {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    setStatus("idle");
-    setStep(0);
-  }, [activeId]);
-
-  useEffect(() => {
     if (status !== "running") return;
-    if (step >= scenario.steps.length - 1) {
-      setStatus("complete");
-      return;
-    }
     const delay = reduce ? 0 : STEP_MS;
-    const t = window.setTimeout(() => setStep((s) => s + 1), delay);
+    const t = window.setTimeout(() => {
+      const next = Math.min(step + 1, scenario.steps.length - 1);
+      setStep(next);
+      if (next === scenario.steps.length - 1) setStatus("complete");
+    }, delay);
     return () => window.clearTimeout(t);
   }, [status, step, scenario.steps.length, reduce]);
 
@@ -59,7 +54,11 @@ export function IncidentLab() {
           <button
             key={s.id}
             type="button"
-            onClick={() => setActiveId(s.id)}
+            aria-pressed={activeId === s.id}
+            onClick={() => {
+              reset();
+              setActiveId(s.id);
+            }}
             className={cn(
               "w-full rounded-md border px-3 py-3 text-left text-sm",
               activeId === s.id
@@ -138,7 +137,7 @@ export function IncidentLab() {
           ))}
         </div>
 
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-slate-300" role="status" aria-live="polite">
           Current: <strong>{current?.title}</strong>
         </p>
       </div>
@@ -181,7 +180,7 @@ function StatusVisual({
           : "Restored";
 
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
       {["CONTROL-01", "APP-01", "DB-01"].map((host) => {
         const affected =
           (scenarioId === "pod-failure" && host === "APP-01") ||

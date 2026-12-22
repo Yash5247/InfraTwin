@@ -54,6 +54,7 @@ export function PipelineView() {
               <button
                 type="button"
                 onClick={() => setActive(i)}
+                aria-pressed={active === i}
                 className={cn(
                   "flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left",
                   active === i
@@ -85,14 +86,14 @@ export function PipelineView() {
 
       <section>
         <h2 className="text-lg font-semibold">Automated tests in build #18</h2>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+        <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {tests.map((t) => (
             <li
               key={t}
-              className="flex items-center justify-between rounded border border-slate-800 px-3 py-2 font-mono text-xs"
+              className="flex min-w-0 items-start justify-between gap-2 rounded border border-slate-800 px-3 py-2 font-mono text-xs"
             >
-              {t}
-              <Badge tone="emerald">passed</Badge>
+              <span className="min-w-0 break-all">{t}</span>
+              <Badge tone="emerald" className="shrink-0">passed</Badge>
             </li>
           ))}
         </ul>

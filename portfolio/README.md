@@ -16,7 +16,7 @@ No environment variables or paid APIs are required.
 From this directory (`portfolio/`):
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -32,8 +32,9 @@ npm start
 Typecheck and lint:
 
 ```bash
-npx tsc --noEmit
+npm run typecheck
 npm run lint
+npm run test:smoke  # after npm run build
 ```
 
 ## Folder structure
@@ -53,7 +54,7 @@ portfolio/
 1. Confirm the change in the InfraTwin repository (docs or scripts).
 2. Edit `src/data/project.ts` — metrics, benchmarks, builds, alert rules, case studies.
 3. Do not invent AWS resources, extra Jenkins builds, P99 latency or screenshots.
-4. To add a real screenshot, place an image in `public/evidence/` and extend `evidenceCategories` with `src` and `alt`. Until then the gallery stays text-based because `docs/screenshots/` is empty.
+4. To add a real screenshot, place an image in `public/evidence/` and extend `evidenceCategories` with `src` and `alt`. Include its actual width and height. Entries without reviewed screenshots stay text-based. Review images for sensitive information before committing.
 
 ## Vercel deployment
 
@@ -63,7 +64,7 @@ Deploy **this folder** as the project root, not the InfraTwin repository root.
 2. Set **Root Directory** to `portfolio`.
 3. Framework: Next.js. Build command: `npm run build`. Output: default Next.js.
 4. Leave environment variables empty.
-5. After the first deploy, set `site.url` in `src/data/project.ts` to the production hostname so Open Graph tags and `sitemap.xml` match.
+5. The Vercel production hostname is detected automatically when exposed to the build. For another host, set optional `NEXT_PUBLIC_SITE_URL` to the confirmed HTTPS deployment URL. Local builds default to localhost and opt out of indexing.
 
 `opengraph-image.tsx` generates the LinkedIn/social preview. `icon.tsx` generates the favicon.
 

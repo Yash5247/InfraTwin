@@ -78,7 +78,7 @@ export default function OverviewPage() {
       <section className="border-y border-slate-800 bg-[#0a101c]">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 lg:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-semibold">What a recruiter should see</h2>
+            <h2 className="text-2xl font-semibold">Explore the engineering work</h2>
             <ul className="mt-4 space-y-3 text-sm text-slate-300">
               <li>
                 <Link className="text-cyan-300 hover:underline" href="/architecture">
@@ -126,7 +126,7 @@ export default function OverviewPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-12">
-        <h2 className="text-2xl font-semibold">Limitations, stated plainly</h2>
+        <h2 className="text-2xl font-semibold">Lab scope and limitations</h2>
         <ul className="mt-4 grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
           {limitations.map((item) => (
             <li key={item} className="border-l border-slate-700 pl-3">
