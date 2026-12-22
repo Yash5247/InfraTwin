@@ -1,0 +1,7 @@
+[Unit]
+Description=InfraTwin Kubernetes Pod Discovery
+After=k3s.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/bin/infratwin-discover-pods

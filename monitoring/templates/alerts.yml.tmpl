@@ -1,0 +1,86 @@
+groups:
+  - name: infratwin-infrastructure
+    rules:
+
+      - alert: NodeDown
+        expr: up{job="infratwin-nodes"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Monitoring target {{ $labels.server }} unreachable"
+
+      - alert: HighCPUUsage
+        expr: 100 * (1 - avg by(instance, server) (rate(node_cpu_seconds_total{job="infratwin-nodes",mode="idle"}[5m]))) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.server }}"
+
+      - alert: HighMemoryUsage
+        expr: 100 * (1 - node_memory_MemAvailable_bytes{job="infratwin-nodes"} / node_memory_MemTotal_bytes{job="infratwin-nodes"}) > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on {{ $labels.server }}"
+
+      - alert: HighDiskUsage
+        expr: 100 * (1 - node_filesystem_avail_bytes{job="infratwin-nodes",mountpoint="/"} / node_filesystem_size_bytes{job="infratwin-nodes",mountpoint="/"}) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High disk usage on {{ $labels.server }}"
+
+  - name: infratwin-application
+    rules:
+      - alert: ApplicationMetricsDown
+        expr: up{job="infratwin-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          server: @@APPLICATION_NAME@@
+        annotations:
+          summary: "InfraTwin metrics endpoint unreachable"
+
+      - alert: HighAPILatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (
+              rate(infratwin_http_request_duration_seconds_bucket{job="infratwin-api-pods",route=~"/api/.*"}[5m])
+            )
+          ) > 0.5
+          and
+          sum(increase(infratwin_http_request_duration_seconds_count{job="infratwin-api-pods",route=~"/api/.*"}[5m])) >= 20
+        for: 2m
+        labels:
+          severity: warning
+          server: @@APPLICATION_NAME@@
+        annotations:
+          summary: "InfraTwin P95 latency exceeds 500ms"
+
+      - alert: HighAPIErrorRate
+        expr: |
+          sum(rate(infratwin_http_requests_total{job="infratwin-api-pods",route=~"/api/.*",status=~"5.."}[5m]))
+          /
+          sum(rate(infratwin_http_requests_total{job="infratwin-api-pods",route=~"/api/.*"}[5m]))
+          > 0.05
+          and
+          sum(increase(infratwin_http_requests_total{job="infratwin-api-pods",route=~"/api/.*"}[5m])) >= 20
+        for: 2m
+        labels:
+          severity: critical
+          server: @@APPLICATION_NAME@@
+        annotations:
+          summary: "InfraTwin server error rate exceeds 5%"
+
+      - alert: ApplicationPodMetricsUnavailable
+        expr: absent(up{job="infratwin-api-pods"} == 1)
+        for: 1m
+        labels:
+          severity: critical
+          server: @@APPLICATION_NAME@@
+        annotations:
+          summary: "No healthy InfraTwin pod metrics targets"

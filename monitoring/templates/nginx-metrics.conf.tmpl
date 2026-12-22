@@ -1,0 +1,33 @@
+server {
+    listen @@APPLICATION_IP@@:9101;
+    server_name _;
+
+    location = /metrics {
+        allow @@CONTROLLER_IP@@;
+        deny all;
+
+        proxy_pass http://@@SERVICE_IP@@:8000/metrics;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 10s;
+    }
+
+
+    location = /targets {
+        allow @@CONTROLLER_IP@@;
+        deny all;
+        default_type application/json;
+        alias /var/lib/infratwin-discovery/targets.json;
+    }
+
+    location ~ ^/pod-metrics/(?<pod_ip>@@POD_REGEX_PREFIX@@[0-9][0-9]?[0-9]?)$ {
+        allow @@CONTROLLER_IP@@;
+        deny all;
+        proxy_pass http://$pod_ip:8000/metrics;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 10s;
+    }
+
+    location / {
+        return 404;
+    }
+}
