@@ -35,6 +35,7 @@ export function BenchmarkCharts() {
             key={b.concurrency}
             type="button"
             onClick={() => setConcurrency(b.concurrency)}
+            aria-pressed={concurrency === b.concurrency}
             className={cn(
               "rounded border px-3 py-2 text-sm",
               concurrency === b.concurrency

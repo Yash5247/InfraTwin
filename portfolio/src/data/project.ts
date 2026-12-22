@@ -11,7 +11,10 @@ export const site = {
     "A practical three-server infrastructure laboratory demonstrating automated provisioning, secure CI/CD, Kubernetes orchestration, observability, incident response and disaster recovery.",
   evidenceNote:
     "This website is an engineering demonstration that replays recorded laboratory evidence. It is not a live production control panel and does not connect to the InfraTwin virtual machines.",
-  url: "https://infratwin.vercel.app",
+  url: (process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000")).replace(/\/$/, ""),
   github: "https://github.com/Yash5247/InfraTwin",
   githubUser: "https://github.com/Yash5247",
   linkedin: "https://www.linkedin.com/in/yash-mathur-965134284/",
@@ -338,7 +341,7 @@ export const architectureNodes: ArchitectureNode[] = [
     label: "Pod metrics discovery",
     subtitle: "systemd timer + Python",
     description:
-      "A rendered discover-pods.py lists Ready infratwin-api pods and writes Prometheus file_sd targets for the metrics gateway.",
+      "A rendered discover-pods.py lists Ready infratwin-api pods and writes an HTTP service discovery target document for the metrics gateway.",
     responsibilities: [
       "Only includes Ready pods with valid pod IPs",
       "A single ready pod was observed successfully scraped",
@@ -487,7 +490,7 @@ export const architectureEdges: ArchitectureEdge[] = [
     id: "e-disc-nginx",
     source: "discovery",
     target: "nginx",
-    label: "file_sd",
+    label: "HTTP SD",
     explanation:
       "Ready pod IPs are published as scrape targets through the metrics gateway.",
   },
@@ -824,7 +827,7 @@ export const missingDocs = [
   "docs/ssh-configuration.md is empty.",
   "infrastructure/network-topology.md is empty.",
   "security/firewall-policy.md is empty.",
-  "No files were found under docs/screenshots/ or any other screenshot directory.",
+  "Additional screenshot categories are documented using recorded results until reviewed images are added.",
 ] as const;
 
 export const limitations = [
@@ -943,7 +946,7 @@ export const caseStudies = [
     cause:
       "Static scrape configuration lagged behind pod replacement; pod-level targets need Ready-state discovery.",
     solution:
-      "Nginx metrics gateway plus rendered discover-pods.py writing file_sd targets for Ready pods only, with CIDR validation.",
+      "Nginx metrics gateway plus rendered discover-pods.py publishing HTTP SD targets for Ready pods only, with CIDR validation.",
     verification:
       "A healthy pod-level scrape target was verified. Multi-replica scrape coverage has not been independently verified.",
     prevention:
@@ -967,12 +970,22 @@ export const caseStudies = [
   },
 ] as const;
 
-export const evidenceCategories = [
+export type EvidenceCategory = {
+  id: string;
+  title: string;
+  caption: string;
+  src?: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+};
+
+export const evidenceCategories: readonly EvidenceCategory[] = [
   {
     id: "jenkins",
     title: "Jenkins pipeline",
     caption:
-      "No pipeline screenshots are stored in the repository. Recorded result: build #18 succeeded in 3 minutes 18 seconds at revision d48bac5.",
+      "Original Jenkins build history: build #16 succeeded and builds #12–15 encountered failures. Build #18 later succeeded in 3 minutes 18 seconds at revision d48bac5 (recorded test results).",
   },
   {
     id: "tests",
@@ -1183,7 +1196,7 @@ export const incidentScenarios = [
       },
       {
         title: "Compare checksums",
-        detail: "Restored dump hash matches the pre-restore sidecar.",
+        detail: "The restored server records produce the same SHA-256 digest as the original records. Archive integrity is checked separately.",
         log: "checksum match: true  records=3/3",
       },
       {

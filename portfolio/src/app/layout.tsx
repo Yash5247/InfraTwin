@@ -50,8 +50,7 @@ export const metadata: Metadata = {
     title: site.title,
     description: site.description,
   },
-  robots: { index: true, follow: true },
-  alternates: { canonical: "/" },
+  robots: { index: !site.url.includes("localhost"), follow: !site.url.includes("localhost") },
 };
 
 export default function RootLayout({
